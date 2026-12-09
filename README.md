@@ -1,6 +1,6 @@
 # DataViz Studio — CSV Data Visualization System
 
-A 3-step Flask and Matplotlib web application for uploading CSV datasets, automatically extracting categorical and numerical columns, and generating downloadable charts.
+A 3-step Flask and Matplotlib web application for uploading CSV datasets, automatically extracting categorical and numerical columns and generating downloadable charts.
 
 ## Features
 
