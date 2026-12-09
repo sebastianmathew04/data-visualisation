@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Dataset &mdash; DataViz Studio{% endblock %}
+
+{% block content %}
+<div class="section-title-row">
+    <div>
+        <h1 class="page-heading">Upload Dataset (CSV)</h1>
+        <p class="page-subheading">Upload any CSV file to extract categorical &amp; numerical columns and build
+            Matplotlib charts.</p>
+    </div>
+</div>
+
+<div class="upload-layout">
+    <section class="panel upload-panel">
+        <form action="{{ url_for('upload_csv') }}" method="POST" enctype="multipart/form-data" id="upload-form">
+            <label for="dataset" class="dropzone" id="dropzone">
+                <input type="file" name="dataset" id="dataset" accept=".csv" required class="sr-only">
+                <div class="dropzone-orb" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <div class="dropzone-title" id="file-label">Drop your CSV file here or <span
+                        class="link-violet">browse</span></div>
+                <div class="dropzone-hint" id="file-meta">Supports small &amp; large CSV datasets</div>
+            </label>
+
+            <div class="upload-actions">
+                <button type="submit" class="btn btn-violet">
+                    Upload &amp; Analyze Dataset
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="upload-highlights">
+        <div class="metric-card metric-gradient">
+            <span class="metric-label-light">8 Chart Types</span>
+            <strong class="metric-value-light">Matplotlib</strong>
+            <span class="metric-sub-light">Scatter, Bar, Line, Histogram, Box, Violin, Area &amp; Pie</span>
+        </div>
+        <div class="metric-card metric-soft">
+            <span class="metric-label">Export Formats</span>
+            <strong class="metric-value">PNG · SVG · PDF</strong>
+            <span class="metric-sub">High-DPI vector &amp; raster downloads</span>
+        </div>
+    </aside>
+</div>
+
+<script>
+    (function () {
+        const input = document.getElementById('dataset');
+        const dropzone = document.getElementById('dropzone');
+        const label = document.getElementById('file-label');
+        const meta = document.getElementById('file-meta');
+
+        function updateFileInfo(file) {
+            if (!file) return;
+            const mb = (file.size / (1024 * 1024)).toFixed(2);
+            const sizeText = file.size >= 1024 * 1024 ? mb + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+            label.innerHTML = 'Selected: <strong>' + file.name + '</strong>';
+            meta.textContent = 'File size: ' + sizeText + ' · Ready to analyze';
+            dropzone.classList.add('has-file');
+        }
+
+        input.addEventListener('change', () => updateFileInfo(input.files[0]));
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropzone.addEventListener(evt, e => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', e => {
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                input.files = e.dataTransfer.files;
+                updateFileInfo(e.dataTransfer.files[0]);
+            }
+        });
+    })();
+</script>
+{% endblock %}

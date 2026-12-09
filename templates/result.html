@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Visualization &mdash; DataViz Studio{% endblock %}
+
+{% block content %}
+<div class="section-title-row">
+    <div>
+        <h1 class="page-heading">{{ custom_title or chart_label }}</h1>
+        <p class="page-subheading">
+            <strong>{{ filename }}</strong> &middot; {{ chart_label }} &middot; X: <span class="axis-pill">{{ selected_x }}</span> &middot; Y: <span class="axis-pill">{{ selected_y }}</span>
+        </p>
+    </div>
+
+    <div class="download-actions">
+        <a class="btn btn-outline-pill" href="{{ url_for('download_chart', x_axis=selected_x, y_axis=selected_y, chart_type=selected_chart, custom_title=custom_title, fmt='png') }}">
+            &darr; PNG
+        </a>
+        <a class="btn btn-outline-pill" href="{{ url_for('download_chart', x_axis=selected_x, y_axis=selected_y, chart_type=selected_chart, custom_title=custom_title, fmt='svg') }}">
+            &darr; SVG
+        </a>
+        <a class="btn btn-outline-pill" href="{{ url_for('download_chart', x_axis=selected_x, y_axis=selected_y, chart_type=selected_chart, custom_title=custom_title, fmt='pdf') }}">
+            &darr; PDF
+        </a>
+    </div>
+</div>
+
+{% if compare_image and compare_item %}
+<section class="panel chart-stage">
+    <div class="compare-head">
+        <h2>Side-by-Side Comparison</h2>
+        {% if active_history_id %}
+            <a href="{{ url_for('view_history_chart', item_id=active_history_id) }}" class="btn btn-outline-pill">Close Comparison</a>
+        {% endif %}
+    </div>
+    <div class="compare-grid">
+        <div class="compare-pane">
+            <div class="compare-meta">
+                <strong>{{ custom_title or chart_label }}</strong>
+                <span>{{ selected_x }} &rarr; {{ selected_y }}</span>
+            </div>
+            <div class="chart-container">
+                <img src="{{ plot_image }}" alt="Primary Matplotlib Visualization">
+            </div>
+        </div>
+        <div class="compare-pane">
+            <div class="compare-meta">
+                <strong>{{ compare_item.custom_title or compare_item.chart_label }}</strong>
+                <span>{{ compare_item.x_axis }} &rarr; {{ compare_item.y_axis }}</span>
+            </div>
+            <div class="chart-container">
+                <img src="{{ compare_image }}" alt="Compared Matplotlib Visualization">
+            </div>
+        </div>
+    </div>
+
+    <div class="result-nav">
+        <a href="{{ url_for('configure') }}" class="btn btn-violet">&larr; Change Axes or Chart Type</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-pill">Upload New Dataset</a>
+    </div>
+</section>
+{% else %}
+<section class="panel chart-stage">
+    <div class="chart-container">
+        <img src="{{ plot_image }}" alt="Generated Matplotlib Visualization">
+    </div>
+
+    <div class="result-nav">
+        <a href="{{ url_for('configure') }}" class="btn btn-violet">&larr; Change Axes or Chart Type</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-pill">Upload New Dataset</a>
+    </div>
+</section>
+{% endif %}
+
+{% if history %}
+<section class="panel">
+    <div class="panel-head history-head">
+        <div>
+            <h2>Session Chart History</h2>
+            <p class="page-subheading">Switch between or compare charts generated for <strong>{{ filename }}</strong>.</p>
+        </div>
+        <span class="badge badge-violet">{{ history|length }} saved</span>
+    </div>
+
+    <div class="history-strip">
+        {% for item in history %}
+            <div class="history-card {% if item.id == active_history_id %}is-active{% endif %}">
+                <div class="history-card-top">
+                    <strong class="history-title">{{ item.custom_title or item.chart_label }}</strong>
+                    {% if item.id == active_history_id %}
+                        <span class="badge badge-cyan">Active</span>
+                    {% endif %}
+                </div>
+                <div class="history-axes">
+                    <span>{{ item.chart_label }}</span> &middot;
+                    <span>{{ item.x_axis }}</span> &rarr; <span>{{ item.y_axis }}</span>
+                </div>
+                <div class="history-actions">
+                    {% if item.id != active_history_id %}
+                        <a href="{{ url_for('view_history_chart', item_id=item.id) }}" class="btn-mini btn-mini-primary">View</a>
+                        <a href="{{ url_for('compare_history_chart', item_id=item.id) }}" class="btn-mini btn-mini-outline">Compare</a>
+                    {% else %}
+                        <span class="history-current-note">Currently viewing</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

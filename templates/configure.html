@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Data &amp; Configure &mdash; DataViz Studio{% endblock %}
+
+{% block content %}
+<div class="section-title-row">
+    <div>
+        <h1 class="page-heading">Dataset Overview &amp; Configuration</h1>
+        <p class="page-subheading">Extracted categorical &amp; numerical columns for <strong>{{ filename }}</strong></p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-pill">Upload Different CSV</a>
+</div>
+
+<!-- 4 Metric Tiles matching the dashboard aesthetic -->
+<section class="metrics-grid">
+    <div class="metric-card metric-gradient">
+        <span class="metric-label-light">Total Rows</span>
+        <strong class="metric-value-light tabular">{{ "{:,}".format(analysis.rows) }}</strong>
+        <span class="metric-sub-light">Records loaded</span>
+    </div>
+    <div class="metric-card metric-soft">
+        <span class="metric-label">Total Columns</span>
+        <strong class="metric-value tabular">{{ analysis.cols }}</strong>
+        <span class="metric-sub">Extracted features</span>
+    </div>
+    <div class="metric-card metric-soft">
+        <span class="metric-label">Categorical</span>
+        <strong class="metric-value tabular">{{ analysis.categorical|length }}</strong>
+        <span class="metric-sub">Text &amp; discrete labels</span>
+    </div>
+    <div class="metric-card metric-soft">
+        <span class="metric-label">Numerical</span>
+        <strong class="metric-value tabular">{{ analysis.numerical|length }}</strong>
+        <span class="metric-sub">Continuous &amp; integer metrics</span>
+    </div>
+</section>
+
+<!-- Categorical & Numerical Panels -->
+<section class="panel">
+    <div class="panel-head">
+        <h2>Extracted Categorical &amp; Numerical Data</h2>
+    </div>
+
+    <div class="columns-grid">
+        <div class="col-panel">
+            <div class="col-panel-head">
+                <h3>Categorical Columns</h3>
+                <span class="badge badge-cyan">{{ analysis.categorical|length }}</span>
+            </div>
+            {% if analysis.categorical %}
+                <ul class="col-list">
+                    {% for col in analysis.categorical %}
+                        <li>
+                            <div class="col-header">
+                                <span class="col-name">{{ col.name }}</span>
+                                <span class="col-meta">{{ col.dtype }} &middot; {{ col.unique }} unique</span>
+                            </div>
+                            {% if col.samples %}
+                                <div class="chip-row">
+                                    {% for s in col.samples %}
+                                        <span class="chip">{{ s }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No categorical columns detected.</p>
+            {% endif %}
+        </div>
+
+        <div class="col-panel">
+            <div class="col-panel-head">
+                <h3>Numerical Columns</h3>
+                <span class="badge badge-violet">{{ analysis.numerical|length }}</span>
+            </div>
+            {% if analysis.numerical %}
+                <ul class="col-list">
+                    {% for col in analysis.numerical %}
+                        <li>
+                            <div class="col-header">
+                                <span class="col-name">{{ col.name }}</span>
+                                <span class="col-meta">{{ col.dtype }} &middot; {{ col.non_null }} non-null</span>
+                            </div>
+                            {% if col.min is not none %}
+                                <div class="col-range">Range: <strong class="tabular">{{ col.min }}</strong> &ndash; <strong class="tabular">{{ col.max }}</strong></div>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">No numerical columns detected.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <details class="preview-details">
+        <summary>Preview first 5 rows</summary>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        {% for h in analysis.preview_headers %}
+                            <th>{{ h }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in analysis.preview_rows %}
+                        <tr>
+                            {% for cell in row %}
+                                <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+</section>
+
+<!-- Configure Visualization -->
+<section class="panel">
+    <div class="panel-head">
+        <h2>Configure Visualization</h2>
+    </div>
+
+    <form action="{{ url_for('visualize') }}" method="POST" class="viz-form">
+        {% set num_names = analysis.numerical | map(attribute='name') | list %}
+        <div class="axes-grid">
+            <div class="form-group">
+                <label for="x_axis">X-Axis Column</label>
+                <select name="x_axis" id="x_axis" required>
+                    {% for col in analysis.all_columns %}
+                        <option value="{{ col }}" data-col-type="{{ 'num' if col in num_names else 'cat' }}" {% if col == selected_x %}selected{% endif %}>
+                            {{ col }} ({{ 'Num' if col in num_names else 'Cat' }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="y_axis">Y-Axis Column</label>
+                <select name="y_axis" id="y_axis" required>
+                    {% for col in analysis.all_columns %}
+                        <option value="{{ col }}" data-col-type="{{ 'num' if col in num_names else 'cat' }}" {% if col == selected_y %}selected{% endif %}>
+                            {{ col }} ({{ 'Num' if col in num_names else 'Cat' }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="custom_title">Custom Chart Title <span class="optional-tag">(optional)</span></label>
+                <input
+                    type="text"
+                    name="custom_title"
+                    id="custom_title"
+                    value="{{ custom_title }}"
+                    placeholder="Leave blank for automatic title"
+                    maxlength="120"
+                >
+            </div>
+        </div>
+
+        <div class="chart-picker-group">
+            <div class="picker-header">
+                <span class="picker-label">Visualization Type</span>
+                <span class="compat-hint" id="compat-hint"></span>
+            </div>
+            <div class="chart-type-grid">
+                {% for value, label in chart_types %}
+                    <label class="chart-option" data-chart="{{ value }}">
+                        <input type="radio" name="chart_type" value="{{ value }}" {% if value == selected_chart %}checked{% endif %} required>
+                        <span class="chart-option-card">
+                            <span class="chart-option-title">{{ label }}</span>
+                            <span class="rec-tag" aria-hidden="true">Recommended</span>
+                        </span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-footer">
+            <button type="submit" class="btn btn-violet">
+                Submit &amp; Generate Chart &rarr;
+            </button>
+        </div>
+    </form>
+</section>
+
+<script>
+(function () {
+    const xSelect = document.getElementById('x_axis');
+    const ySelect = document.getElementById('y_axis');
+    const hintEl = document.getElementById('compat-hint');
+    const options = Array.from(document.querySelectorAll('.chart-option'));
+
+    function getColType(selectEl) {
+        const opt = selectEl.options[selectEl.selectedIndex];
+        return opt ? opt.getAttribute('data-col-type') : 'cat';
+    }
+
+    function evaluateCharts(xType, yType) {
+        const xNum = xType === 'num';
+        const yNum = yType === 'num';
+
+        const compatible = {
+            scatter: xNum && yNum,
+            bar: yNum,
+            line: yNum,
+            histogram: xNum || yNum,
+            box: yNum,
+            violin: yNum,
+            area: yNum,
+            pie: true
+        };
+
+        let recommended = [];
+        if (xNum && yNum) {
+            recommended = ['scatter', 'line', 'area', 'histogram'];
+        } else if (!xNum && yNum) {
+            recommended = ['bar', 'box', 'violin', 'pie'];
+        } else if (xNum && !yNum) {
+            recommended = ['histogram', 'pie'];
+        } else {
+            recommended = ['pie'];
+        }
+
+        return { compatible, recommended };
+    }
+
+    function updateCompatibility() {
+        const xType = getColType(xSelect);
+        const yType = getColType(ySelect);
+        const { compatible, recommended } = evaluateCharts(xType, yType);
+
+        const xLabel = xType === 'num' ? 'Numerical' : 'Categorical';
+        const yLabel = yType === 'num' ? 'Numerical' : 'Categorical';
+        hintEl.textContent = xLabel + ' (X) + ' + yLabel + ' (Y)';
+
+        let currentCheckedValid = false;
+        let firstRecommendedInput = null;
+        let firstCompatibleInput = null;
+
+        options.forEach(labelEl => {
+            const chart = labelEl.getAttribute('data-chart');
+            const input = labelEl.querySelector('input[type="radio"]');
+            const isCompat = Boolean(compatible[chart]);
+            const isRec = recommended.includes(chart);
+
+            input.disabled = !isCompat;
+            labelEl.classList.toggle('is-disabled', !isCompat);
+            labelEl.classList.toggle('is-recommended', isCompat && isRec);
+            labelEl.title = isCompat
+                ? (isRec ? 'Recommended for this column pair' : 'Compatible with this column pair')
+                : 'Incompatible with selected X/Y column types';
+
+            if (isCompat && !firstCompatibleInput) {
+                firstCompatibleInput = input;
+            }
+            if (isCompat && isRec && !firstRecommendedInput) {
+                firstRecommendedInput = input;
+            }
+            if (input.checked && isCompat) {
+                currentCheckedValid = true;
+            }
+        });
+
+        if (!currentCheckedValid) {
+            const fallback = firstRecommendedInput || firstCompatibleInput;
+            if (fallback) fallback.checked = true;
+        }
+    }
+
+    xSelect.addEventListener('change', updateCompatibility);
+    ySelect.addEventListener('change', updateCompatibility);
+    updateCompatibility();
+})();
+</script>
+{% endblock %}

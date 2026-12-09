@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Data Visualize Studio{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-frame">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-orb" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="M18 17V9" />
+                        <path d="M13 17V5" />
+                        <path d="M8 17v-3" />
+                    </svg>
+                </span>
+                <span class="brand-name">DataVisualize</span>
+            </a>
+
+            <nav class="side-nav" aria-label="Workflow steps">
+                <a href="{{ url_for('index') }}" class="side-link {% if active_step == 1 %}active{% endif %}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span>Upload CSV</span>
+                </a>
+
+                <a href="{{ url_for('configure') }}" class="side-link {% if active_step == 2 %}active{% endif %}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    <span>Data &amp; Configure</span>
+                </a>
+
+                <div class="side-link {% if active_step == 3 %}active{% else %}disabled{% endif %}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10" />
+                        <line x1="12" y1="20" x2="12" y2="4" />
+                        <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                    <span>Visualization</span>
+                </div>
+            </nav>
+
+            <div class="side-footer">
+                <a href="{{ url_for('index') }}" class="side-link">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                    </svg>
+                    <span>New Session</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <header class="workspace-topbar">
+                <div class="workspace-project">
+                    <span class="project-badge" aria-hidden="true">DV</span>
+                    <span class="project-name">{% if filename %}{{ filename }}{% else %}CSV Analytics{% endif %}</span>
+                    <a href="{{ url_for('index') }}" class="add-btn" title="Upload new CSV">+</a>
+                </div>
+
+                <div class="step-pills" aria-label="Progress">
+                    <span class="pill {% if active_step == 1 %}pill-active{% endif %}">1. Upload</span>
+                    <span class="pill {% if active_step == 2 %}pill-active{% endif %}">2. Configure</span>
+                    <span class="pill {% if active_step == 3 %}pill-active{% endif %}">3. Chart</span>
+                </div>
+            </header>
+
+            <main class="workspace-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="alerts">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                        <span class="alert-dot" aria-hidden="true"></span>
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+
+</html>

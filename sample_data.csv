@@ -1,0 +1,13 @@
+Department,Region,Quarter,Revenue,Expenses,Employees,Satisfaction
+Engineering,North,Q1,120000,75000,24,4.3
+Engineering,South,Q2,135000,80000,26,4.5
+Sales,North,Q1,95000,50000,18,4.1
+Sales,East,Q2,110000,54000,20,4.2
+Marketing,West,Q1,78000,45000,12,3.9
+Marketing,South,Q2,86000,47000,14,4.0
+Support,North,Q1,62000,38000,15,4.4
+Support,East,Q2,68000,39500,16,4.6
+Engineering,West,Q3,148000,83000,28,4.7
+Sales,South,Q3,125000,58000,22,4.3
+Marketing,North,Q3,92000,49000,15,4.1
+Support,West,Q3,71000,41000,17,4.5
